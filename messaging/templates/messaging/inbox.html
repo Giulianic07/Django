@@ -38,5 +38,18 @@
     {% empty %}
         <p>You haven't started any conversations yet.</p>
     {% endfor %}
+
+    <script>
+    function sendHeartbeat() {
+        fetch("{% url 'messaging:heartbeat' %}", {
+            method: "GET",
+            credentials: "same-origin"
+        });
+    }
+
+    sendHeartbeat();
+
+    setInterval(sendHeartbeat, 30000);
+</script>
 </body>
 </html>

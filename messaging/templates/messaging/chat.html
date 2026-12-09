@@ -71,5 +71,18 @@
             <button type="submit">Send</button>
         </form>
     </div>
+
+    <script>
+    function sendHeartbeat() {
+        fetch("{% url 'messaging:heartbeat' %}", {
+            method: "GET",
+            credentials: "same-origin"
+        });
+    }
+
+    sendHeartbeat();
+
+    setInterval(sendHeartbeat, 30000);
+</script>
 </body>
 </html>

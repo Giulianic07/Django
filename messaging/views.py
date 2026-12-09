@@ -1,4 +1,5 @@
 import uuid
+from django.http import JsonResponse
 
 from datetime import timedelta
 
@@ -54,10 +55,12 @@ def people(request):
     if not guest:
         return redirect("messaging:join")
 
-    online_limit = timezone.now() - timedelta(minutes=5)
+    online_limit = timezone.now() - timedelta(minutes=2)
 
     profiles = GuestProfile.objects.exclude(
         id=guest.id
+    ).filter(
+        last_seen__gte=online_limit
     ).order_by("-last_seen")
 
     return render(request, "messaging/people.html", {
@@ -157,6 +160,23 @@ def inbox(request):
 
 def leave(request):
     if request.method == "POST":
-        request.session.pop("guest_profile_id", None)
+        guest = get_guest(request)
+
+        if guest:
+            guest.delete()
+
+        request.session.flush()
 
     return redirect("messaging:join")
+
+
+def heartbeat(request):
+    guest = get_guest(request)
+
+    if not guest:
+        return JsonResponse({"status": "offline"}, status=401)
+
+    guest.last_seen = timezone.now()
+    guest.save(update_fields=["last_seen"])
+
+    return JsonResponse({"status": "online"})

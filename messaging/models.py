@@ -8,7 +8,7 @@ class GuestProfile(models.Model):
         default=uuid.uuid4,
         editable=False
     )
-    username = models.CharField(max_length=24, unique=True)
+    username = models.CharField(max_length=24)
     last_seen = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

@@ -8,7 +8,7 @@ urlpatterns = [
     path("", views.people, name="people"),
     path("join/", views.join, name="join"),
     path("inbox/", views.inbox, name="inbox"),
-    path("messages/", include("messaging.urls")),
+    path('heartbeat/', views.heartbeat, name='heartbeat'),
     path("leave/", views.leave, name="leave"),
     path(
         "start/<uuid:profile_id>/",
