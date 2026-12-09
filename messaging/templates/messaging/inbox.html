@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Messages</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f1f3f5;
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 15px;
+        }
+        .conversation {
+            background: white;
+            padding: 18px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>My Messages</h1>
+    <a href="{% url 'messaging:people' %}">← Find People</a>
+
+    {% for conversation in conversations %}
+        <div class="conversation">
+            {% for person in conversation.participants.all %}
+                {% if person.id != guest.id %}
+                    <h3>{{ person.username }}</h3>
+                {% endif %}
+            {% endfor %}
+
+            <a href="{% url 'messaging:chat' conversation.id %}">
+                Open Conversation
+            </a>
+        </div>
+    {% empty %}
+        <p>You haven't started any conversations yet.</p>
+    {% endfor %}
+</body>
+</html>
