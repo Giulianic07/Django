@@ -1,55 +1,158 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>My Messages</title>
-    <style>
-        body {
-            font-family: Arial;
-            background: #f1f3f5;
-            max-width: 650px;
-            margin: 40px auto;
-            padding: 15px;
-        }
-        .conversation {
-            background: white;
-            padding: 18px;
-            margin-bottom: 12px;
-            border-radius: 10px;
-        }
-    </style>
-</head>
-<body>
-    <h1>My Messages</h1>
-    <a href="{% url 'messaging:people' %}">← Find People</a>
+{% extends 'comms/base.html' %}
 
-    {% for conversation in conversations %}
-        <div class="conversation">
-            {% for person in conversation.participants.all %}
-                {% if person.id != guest.id %}
-                    <h3>{{ person.username }}</h3>
-                {% endif %}
-            {% endfor %}
+{% block content %}
 
-            <a href="{% url 'messaging:chat' conversation.id %}">
-                Open Conversation
+<style>
+.messages-page {
+    padding: 20px 0 50px;
+}
+
+.messages-eyebrow {
+    color: #718078;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+}
+
+.messages-page h1 {
+    color: #193b2e;
+    font-size: 36px;
+    margin: 0 0 12px;
+}
+
+.messages-subtitle {
+    color: #68776f;
+    font-size: 17px;
+    margin-bottom: 35px;
+}
+
+.conversations-panel {
+    background: white;
+    border: 1px solid #dce5da;
+    border-radius: 16px;
+    padding: 30px;
+}
+
+.conversations-panel h2 {
+    font-size: 25px;
+    color: #193b2e;
+    margin: 0 0 12px;
+}
+
+.conversations-description {
+    color: #68776f;
+    margin-bottom: 30px;
+}
+
+.conversation-item {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 0;
+    border-top: 1px solid #e0e7df;
+    text-decoration: none;
+    color: inherit;
+}
+
+.conversation-item:hover {
+    background: #f8faf8;
+}
+
+.conversation-avatar {
+    width: 60px;
+    height: 60px;
+    min-width: 60px;
+    border-radius: 50%;
+    background: #e4eee6;
+    color: #286348;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.conversation-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: #172b22;
+    margin-bottom: 8px;
+}
+
+.conversation-preview {
+    color: #68776f;
+    font-size: 15px;
+}
+
+.empty-conversations {
+    padding: 30px 0;
+    color: #68776f;
+}
+
+</style>
+
+<div class="messages-page">
+
+    <div class="messages-eyebrow">
+        YOUR NEXT CHAPTER STARTS WITH A CONNECTION
+    </div>
+
+    <h1>Messages</h1>
+
+    <p class="messages-subtitle">
+        Real people. Shared passions. Meaningful connections within the Ivy Tech community.
+    </p>
+
+    <section class="conversations-panel">
+
+        <h2>Your conversations</h2>
+
+        <p class="conversations-description">
+            Students start the conversation. Professionals can reply or connect with other professionals.
+        </p>
+
+        {% for row in conversation_rows %}
+
+            <a
+                href="{% url 'messaging:chat' row.conversation.id %}"
+                class="conversation-item"
+            >
+
+                <div class="conversation-avatar">
+                    {{ row.person.username|slice:":1"|upper }}
+                </div>
+
+                <div>
+                    <div class="conversation-name">
+                        {{ row.person.username }}
+                    </div>
+
+                    <div class="conversation-preview">
+                        {% if row.latest_message %}
+                            {% if row.latest_message.sender_id == guest.id %}
+                                You:
+                            {% endif %}
+                            {{ row.latest_message.body|truncatechars:100 }}
+                        {% else %}
+                            Start a conversation
+                        {% endif %}
+                    </div>
+                </div>
+
             </a>
-        </div>
-    {% empty %}
-        <p>You haven't started any conversations yet.</p>
-    {% endfor %}
 
-    <script>
-    function sendHeartbeat() {
-        fetch("{% url 'messaging:heartbeat' %}", {
-            method: "GET",
-            credentials: "same-origin"
-        });
-    }
+        {% empty %}
 
-    sendHeartbeat();
+            <div class="empty-conversations">
+                You don't have any conversations yet.
+                Go to Discover and select Connect on a professional's profile to start one.
+            </div>
 
-    setInterval(sendHeartbeat, 30000);
-</script>
-</body>
-</html>
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}
